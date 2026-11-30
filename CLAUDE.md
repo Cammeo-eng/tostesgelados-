@@ -21,5 +21,5 @@ Este é o site de cafés gelados da cafeteria TOSTES&CO (Fazenda Rio Grande, PR)
 - Os efeitos do fundo ficam num canvas: o objeto `FX` e a função `fxStep`. Para criar um efeito novo, adicione ali e documente no `LEIA-ME.md`.
 - A anatomia é feita por `openTags` e `closeTags`.
 - O carrinho **nunca é salvo** (cada visita começa vazia, e chaves antigas do localStorage são apagadas) e é esvaziado depois de tocar em enviar. O pedido vai para o WhatsApp via `wa.me`.
-- A abertura com nevasca (função `intro`) aparece em toda visita e só fecha no botão "Entrar no frio" (ou Enter/Esc no teclado).
+- A abertura com nevasca (função `intro`) aparece em toda visita e fecha com um toque em qualquer lugar da tela (ou Enter/Esc no teclado). O texto embaixo diz "Toque na tela para entrar no frio".
 - "Surpreenda-me" (botão no topo do palco): roleta com os copos girando (`sortear`/`revela`), sorteia qualquer bebida diferente da atual e, em "Quero esse!", leva a vitrine até ela (`irPara`). Depois de parar, o "Toque aqui" pulsando no copo e o botão "Toque aqui e veja o que vai" mostram a anatomia da bebida sorteada dentro do cartão (`anaRoleta`, que usa a mesma `montaAnatomia` da vitrine).

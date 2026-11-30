@@ -550,7 +550,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     radial-gradient(80% 60% at 50% 40%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
     radial-gradient(130% 90% at 50% 50%, transparent 55%, rgba(255,255,255,.85) 100%),
     linear-gradient(180deg, #B9D0DC 0%, #D3E3EA 50%, #EEF1EE 100%);
-  color: #2B211A;
+  color: #2B211A; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: opacity .9s ease, filter .9s ease, transform .9s ease;
 }
 .intro.bye { opacity: 0; filter: blur(14px); transform: scale(1.06); pointer-events: none; }
