@@ -364,9 +364,9 @@
     if (state.peek && !dragMoved && !e.target.closest(".cup, .nav")) closeTags();
   });
 
-  /* ---------- abertura (toda visita, fecha no botão) ---------- */
+  /* ---------- abertura (toda visita, fecha com um toque em qualquer lugar) ---------- */
   function intro() {
-    // aparece em toda visita e só fecha quando o cliente toca em "Entrar no frio"
+    // aparece em toda visita e fecha quando o cliente toca em qualquer lugar da tela
     const box = $("#intro"), c = $("#introFx"), g = c.getContext("2d");
     // título letra por letra
     const t = $("#introTitle");
@@ -416,7 +416,7 @@
       box.classList.add("bye");
       setTimeout(() => { alive = false; box.hidden = true; }, 950);
     };
-    $("#skip").addEventListener("click", bye);
+    box.addEventListener("click", bye);
     addEventListener("keydown", e => { if (!box.hidden && (e.key === "Escape" || e.key === "Enter")) bye(); });
     addEventListener("resize", size);
   }
