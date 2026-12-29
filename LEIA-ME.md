@@ -44,3 +44,7 @@ Troque o número `?v=` nos três links do `index.html` (`styles.css`, `bebidas.j
 
 ## Sacola compartilhada (20/11)
 A sacola é a mesma do cardápio principal (TOSTES café). Ao trocar de cardápio, ela passa por `sessionStorage["tostes.sacola"]` (lida e apagada na chegada; vale 30 min; ignorada em recarga). Itens do outro cardápio aparecem como "Do cardápio principal" e vão na mesma mensagem do WhatsApp. O formato é o mesmo de `js/cart.js` do repo `Caf-Tostes`: se mudar, mude nos dois e suba o `?v=`.
+
+
+## Tamanhos
+Todas as bebidas têm Médio (355 ml) e Grande (500 ml). O `preco` de cada bebida é o do Grande; o Médio é `config.descontoMedio` (R$ 1,50) mais barato. Para mudar o desconto, edite `descontoMedio` em `bebidas.js`.

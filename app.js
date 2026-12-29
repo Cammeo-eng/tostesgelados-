@@ -19,10 +19,16 @@
   const byId = Object.fromEntries(drinks.map(d => [d.id, d]));
   const listOf = cat => drinks.filter(d => d.categoria === cat);
   const ACUCAR = ["0 açúcar", "Neutro", "Doce"];
+  /* tamanhos: o "preco" de cada bebida em bebidas.js é o do Grande; o Médio custa D.config.descontoMedio a menos */
+  const TAMS = [{ k: "M", nome: "Médio", ml: 355 }, { k: "G", nome: "Grande", ml: 500 }];
+  const tamDe = k => TAMS.find(t => t.k === k) || TAMS[1];
+  const precoDe = (d, k) => k === "M" ? Math.round((d.preco - (D.config.descontoMedio || 0)) * 100) / 100 : d.preco;
+  const tamTxt = k => `${tamDe(k).nome} ${tamDe(k).ml} ml`;
+  const descLinha = x => [tamTxt(x.tam || "G"), x.acucar].filter(Boolean).join(" · ");
 
   const state = {
     cat: cats.find(c => listOf(c.id).length)?.id || cats[0].id,
-    pos: 0, target: 0, vel: 0, active: null, acucar: 1, cart: load()
+    pos: 0, target: 0, vel: 0, active: null, acucar: 1, tam: "G", cart: load()
   };
 
   /* ---------- nome e preço ---------- */
@@ -254,15 +260,31 @@
       : d.destaque ? `<i></i><span class="star">${d.destaque}</span><i></i>`
       : d.assinatura ? `<i></i>Assinatura da casa<i></i>` : `<i></i>${c.nome} · ${c.sobre}<i></i>`;
     $("#name").innerHTML = nameHTML(d);
-    $("#price").innerHTML = priceHTML(d.preco);
+    $("#price").innerHTML = priceHTML(precoDe(d, state.tam));
     $("#buy").hidden = false; $("#peek").hidden = false;
     $("#story").hidden = !d.homenagem;
     if (!state.peek) $("#peekTxt").textContent = d.homenagem ? "Ver as camadas" : "Toque no copo para ver cada camada";
     $("#phrase").hidden = true;
-    $("#add").setAttribute("aria-label", `Adicionar ${plainName(d)} ao pedido, ${money(d.preco)}`);
+    $("#add").setAttribute("aria-label", `Adicionar ${plainName(d)} ao pedido, ${tamTxt(state.tam)}, ${money(precoDe(d, state.tam))}`);
+    renderSize();
     markSugar();
     renderOpt(d);
   }
+  function renderSize() {
+    const box = $("#size");
+    box.innerHTML = TAMS.map(t => `<button type="button" data-k="${t.k}" aria-pressed="${t.k === state.tam}">${t.nome}<small>${t.ml} ml</small></button>`).join("") + `<span class="pill" aria-hidden="true"></span>`;
+    $("#sizeWrap").hidden = false;
+    requestAnimationFrame(() => { const b = box.querySelector(`[data-k="${state.tam}"]`); if (b) movePill(box, b); });
+  }
+  $("#size").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.tam = b.dataset.k;
+    $("#size").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    movePill($("#size"), b);
+    const d = state.active; if (!d) return;
+    $("#price").innerHTML = priceHTML(precoDe(d, state.tam));
+    $("#add").setAttribute("aria-label", `Adicionar ${plainName(d)} ao pedido, ${tamTxt(state.tam)}, ${money(precoDe(d, state.tam))}`);
+  });
   function renderOpt(d) {
     const wrap = $("#optWrap"), box = $("#opt");
     if (!d.opcoes) { wrap.hidden = true; return; }
@@ -285,7 +307,7 @@
     infoT = setTimeout(() => {
       $("#tag").innerHTML = `<i></i>${c.nome} · ${c.sobre}<i></i>`;
       $("#name").innerHTML = `<span style="font-family:var(--f-marca);color:var(--ink)">Em breve</span>`;
-      $("#buy").hidden = true; $("#peek").hidden = true; $("#story").hidden = true; $("#sugarWrap").hidden = true; $("#optWrap").hidden = true;
+      $("#buy").hidden = true; $("#peek").hidden = true; $("#story").hidden = true; $("#sugarWrap").hidden = true; $("#optWrap").hidden = true; $("#sizeWrap").hidden = true;
       $("#phrase").hidden = false;
       $("#phrase").textContent = c.breve || "Novas bebidas chegando ao cardápio.";
       info.classList.remove("out");
@@ -497,7 +519,7 @@
     strip.style.filter = "none";
     $("#sorteTit").textContent = "Hoje o seu gelado é…";
     $("#sorteNome").innerHTML = nameHTML(sorteado);
-    $("#sortePreco").textContent = money(sorteado.preco);
+    $("#sortePreco").textContent = `${money(precoDe(sorteado, "M"))} a ${money(sorteado.preco)}`;
     sorte.classList.add("pronto");
     const conf = $("#sorteConfete");
     conf.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--a:${i * 22.5}deg;--d:${70 + (i % 3) * 22}px"></i>`).join("");
@@ -756,7 +778,7 @@
       if (!x || !(x.qtd >= 1) || !(x.preco >= 0)) return;
       if (x.origem === "gelados") {
         const n = x.nativo;
-        if (n && byId[n.id]) { const key = n.id + "|" + (n.acucar || ""); const e = state.cart.find(c => c.key === key); const q = Math.min(99, x.qtd); if (e) e.qtd += q; else state.cart.push({ key, id: n.id, acucar: n.acucar || "", qtd: q }); }
+        if (n && byId[n.id]) { const tam = n.tam === "M" ? "M" : "G"; const key = n.id + "|" + (n.acucar || "") + "|" + tam; const e = state.cart.find(c => c.key === key); const q = Math.min(99, x.qtd); if (e) e.qtd += q; else state.cart.push({ key, id: n.id, acucar: n.acucar || "", tam, qtd: q }); }
       } else if (typeof x.texto === "string") outras.push({ origem: String(x.origem), qtd: Math.min(99, x.qtd), preco: +x.preco, texto: x.texto, nativo: x.nativo });
     });
     sobra = { nome: String(d.nome || "").slice(0, 40), modo: d.modo, mesa: d.mesa, obs: String(d.obs || "").slice(0, 140) };
@@ -771,24 +793,24 @@
     try {
       if (vazio()) { sessionStorage.removeItem(SACOLA); return; }
       const nome = $("#cliente").value.trim(), mesaV = +$("#mesa").value;
-      const linhas = state.cart.map(x => ({ origem: "gelados", qtd: x.qtd, preco: byId[x.id].preco, texto: plainName(byId[x.id]) + (x.acucar ? ` (${x.acucar})` : ""), nativo: { id: x.id, acucar: x.acucar } }))
+      const linhas = state.cart.map(x => ({ origem: "gelados", qtd: x.qtd, preco: precoDe(byId[x.id], x.tam || "G"), texto: plainName(byId[x.id]) + ` (${descLinha(x).replace(" · ", ", ")})`, nativo: { id: x.id, acucar: x.acucar, tam: x.tam || "G" } }))
         .concat(outras.map(o => ({ origem: o.origem, qtd: o.qtd, preco: o.preco, texto: o.texto, nativo: o.nativo })));
       sessionStorage.setItem(SACOLA, JSON.stringify({ v: 1, t: Date.now(), nome, modo: modo === "mesa" ? "mesa" : "viagem", mesa: modo === "mesa" ? mesaV : null, obs: $("#obs").value.trim().slice(0, 140), linhas }));
     } catch (e) { /* sem storage */ }
   });
   window.addEventListener("pageshow", e => { if (e.persisted && lerSacola()) { aplicaSobra(); renderCart(); } });
-  function addToCart(id, acucar) {
-    const key = id + "|" + acucar;
+  function addToCart(id, acucar, tam) {
+    const key = id + "|" + acucar + "|" + tam;
     const it = state.cart.find(x => x.key === key);
-    if (it) it.qtd++; else state.cart.push({ key, id, acucar, qtd: 1 });
+    if (it) it.qtd++; else state.cart.push({ key, id, acucar, tam, qtd: 1 });
     save(); renderCart();
     const b = $("#cartBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
     const a = $("#add"); a.classList.remove("done"); void a.offsetWidth; a.classList.add("done");
-    toast(`${plainName(byId[id])}${acucar ? ` (${acucar})` : ""} no pedido`);
+    toast(`${plainName(byId[id])} (${tamTxt(tam)}${acucar ? `, ${acucar}` : ""}) no pedido`);
   }
   $("#add").addEventListener("click", () => {
     const d = state.active; if (!d) return;
-    addToCart(d.id, d.opcoes ? d.opcoes.valores[state.opt || 0] : "");
+    addToCart(d.id, d.opcoes ? d.opcoes.valores[state.opt || 0] : "", state.tam);
   });
 
   let toastT;
@@ -796,7 +818,7 @@
     const t = $("#toast"); t.textContent = msg; t.classList.add("on");
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1700);
   }
-  const total = () => state.cart.reduce((s, x) => s + byId[x.id].preco * x.qtd, 0) + outras.reduce((s, o) => s + o.preco * o.qtd, 0);
+  const total = () => state.cart.reduce((s, x) => s + precoDe(byId[x.id], x.tam || "G") * x.qtd, 0) + outras.reduce((s, o) => s + o.preco * o.qtd, 0);
   const count = () => state.cart.reduce((s, x) => s + x.qtd, 0) + outras.reduce((s, o) => s + o.qtd, 0);
 
   let modo = "balcao";
@@ -809,7 +831,7 @@
     const ul = $("#items");
     ul.innerHTML = n ? state.cart.map(x => {
       const d = byId[x.id];
-      return `<li class="it"><img src="${d.foto}" alt=""><div><div class="n">${plainName(d)}</div>${x.acucar ? `<div class="m">${x.acucar}</div>` : ""}<div class="p">${money(d.preco * x.qtd)}</div></div>
+      return `<li class="it"><img src="${d.foto}" alt=""><div><div class="n">${plainName(d)}</div><div class="m">${descLinha(x)}</div><div class="p">${money(precoDe(d, x.tam || "G") * x.qtd)}</div></div>
         <div class="qty"><button type="button" data-k="${x.key}" data-d="-1" aria-label="Remover um">−</button><span>${x.qtd}</span><button type="button" data-k="${x.key}" data-d="1" aria-label="Adicionar um">+</button></div></li>`;
     }).join("") + outras.map((o, i) => `<li class="it it-outra"><div><div class="n">${esc(o.texto)}</div><div class="m">Do cardápio principal</div><div class="p">${money(o.preco * o.qtd)}</div></div>
         <div class="qty"><button type="button" data-o="${i}" data-d="-1" aria-label="Remover um">−</button><span>${o.qtd}</span><button type="button" data-o="${i}" data-d="1" aria-label="Adicionar um">+</button></div></li>`).join("") : `<li class="cart-empty">Seu pedido está vazio.<br>Escolha uma bebida e toque em Adicionar.</li>`;
@@ -843,7 +865,7 @@
     a.setAttribute("aria-disabled", !ok);
     $("#hint").textContent = ok ? "Abre o WhatsApp com o pedido pronto para enviar." : "Informe seu nome para enviar o pedido.";
     if (!ok) { a.removeAttribute("href"); return; }
-    const linhas = state.cart.map(x => `• ${x.qtd}x ${plainName(byId[x.id])}${x.acucar ? ` (${x.acucar})` : ""} — ${money(byId[x.id].preco * x.qtd)}`)
+    const linhas = state.cart.map(x => `• ${x.qtd}x ${plainName(byId[x.id])} (${descLinha(x).replace(" · ", ", ")}) — ${money(precoDe(byId[x.id], x.tam || "G") * x.qtd)}`)
       .concat(outras.map(o => `• ${o.qtd}x ${o.texto} — ${money(o.preco * o.qtd)}`));
     const onde = modo === "mesa" ? `Consumo na mesa ${mesaSel.value}` : "Retirar no balcão";
     const obs = $("#obs").value.trim();
