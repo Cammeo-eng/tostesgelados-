@@ -23,6 +23,8 @@ window.TOSTES = {
     // Número do WhatsApp que recebe os pedidos: 55 + DDD + número, só dígitos.
     whatsapp: "5541988883470",
     mesas: 6,
+    // Tamanhos: o "preco" de cada bebida é o do Grande (500 ml). O Médio (355 ml) custa este valor a menos.
+    descontoMedio: 1.50,
     nomeLoja: "TOSTES&CO"
   },
 

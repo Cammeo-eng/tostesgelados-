@@ -9,6 +9,7 @@ Este é o site de cafés gelados da cafeteria TOSTES&CO (Fazenda Rio Grande, PR)
 - Grafia: "matcha", sem acento.
 - Textos em tom profissional e direto, sem frases de efeito.
 - Mobile-first: teste em 360–430 px de largura. A tela deitada e o computador usam o layout lado a lado.
+- **Tamanhos (29/12):** toda bebida tem Médio 355 ml e Grande 500 ml. O `preco` em `bebidas.js` é o do Grande; o Médio custa `config.descontoMedio` (1,50) a menos. O Grande vem selecionado. O tamanho aparece no carrinho, no WhatsApp (`Caramel Latte (Grande 500 ml)`) e na sacola compartilhada (`nativo.tam`, "M" ou "G"; sem `tam` vale G).
 - Não existe seletor geral de açúcar. Escolhas por bebida ficam em `opcoes` (hoje: Chocochoco Sem/Com café; Iced Americano, Long Black e Espresso Tônica Sem/Com açúcar).
 - Fotos novas: recorte com fundo transparente, salve como `.webp` com 900 px de altura em `img/` e ajuste os pontos de `anatomia` (`y` e `x`, de 0 a 1) para cada camada da foto.
 - Cada bebida tem identidade própria: fonte do nome, fundo (`fundo`) e efeito (`efeito`). Ao criar uma nova, escolha uma fonte que ainda não seja usada e inclua essa fonte no link do Google Fonts no `index.html`.
